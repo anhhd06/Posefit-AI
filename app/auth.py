@@ -45,7 +45,7 @@ def register():
             cursor.execute(sql,(username,password_hash,first_name,last_name))
             cnx.commit()
             flash("Đăng ký thành công","success")
-            return redirect(url_for('auth.register'))
+            return redirect(url_for('auth.login'))
         except Exception as e:
             cnx.rollback()  # hoàn tác nếu INSERT lỗi giữa chừng
             print("Lỗi DB:", e)  # in ra terminal để bạn vẫn xem được lỗi
@@ -93,3 +93,9 @@ def login():
         finally:
             cursor.close()
             cnx.close()
+
+@auth_bp.route('/logout')
+def logout():
+     session.clear()
+     flash('Đăng xuất thành công','success')
+     return redirect(url_for('main.index'))
