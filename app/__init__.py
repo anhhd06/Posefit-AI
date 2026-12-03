@@ -12,7 +12,7 @@ def create_app():
     # 3. Import và kết nối blueprint
     from .auth import auth_bp
     from .main import main_bp
-    app.register_blueprint(auth.auth_bp)
-    app.register_blueprint(main.main_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(main_bp)
     # 4. Trả về app
     return app
