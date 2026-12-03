@@ -15,7 +15,7 @@
             <div class="d-flex align-items-center gap-2">
                 {% if 'user_id' in session %}
                     <p> Xin chào, {{ session.get('username') }}!</p>
-                    <a href="#" class="btn btn-outline-dark">Đăng xuất</a>
+                    <a href="{{ url_for('auth.logout')}}" class="btn btn-outline-dark">Đăng xuất</a>
                 {% else %}
                     <a href="{{ url_for('auth.login')}}" class="btn btn-outline-dark">Đăng nhập</a>
                     <a href="{{ url_for('auth.register')}}" class="btn btn-outline-dark">Đăng ký</a>
