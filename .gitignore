@@ -11,6 +11,7 @@ __pycache__/
 # File chứa biến môi trường / mật khẩu
 .env
 .env.*
+!.env.example
 
 # Cấu hình cá nhân của IDE & hệ điều hành
 .vscode/
