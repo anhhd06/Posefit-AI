@@ -1,6 +1,7 @@
 from flask import Blueprint,render_template, request, flash, redirect, session, url_for
 from werkzeug.security import generate_password_hash,check_password_hash
 from .db import get_db_connection
+from functools import wraps
 
 auth_bp = Blueprint('auth',__name__)
 
@@ -94,8 +95,19 @@ def login():
             cursor.close()
             cnx.close()
 
+# route đăng xuất
 @auth_bp.route('/logout')
 def logout():
      session.clear()
      flash('Đăng xuất thành công','success')
      return redirect(url_for('main.index'))
+
+# Hàm để tránh truy cập vào mục cần đăng nhập
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            flash("Vui lòng đăng nhập để truy cập trang này!", "warning")
+            return redirect(url_for('auth.login'))
+        return f(*args, **kwargs)
+    return decorated_function
