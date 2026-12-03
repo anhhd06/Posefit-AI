@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+{% if message %}
+  <p>{{ message }}</p>
+{% endif %}
+
+<form method="POST" action="{{url_for('auth.register')}}">
+    <div>
+        <label for = 'username'>Tên đăng nhập</label>
+        <input type="text" id = 'username' name = 'username' required>
+    </div>
+    <div>
+        <label for = 'password'>Mật khẩu</label>
+        <input type="text" id = 'password' name = 'password' required>
+    </div>
+    <div>
+        <label for = 'confirm_password'>Xác nhận mật khẩu</label>
+        <input type="text" id = 'confirm_password' name = 'confirm_password' required>
+    </div>
+    <div>
+        <label for = 'first_name'>Họ</label>
+        <input type="text" id = 'first_name' name = 'first_name' required>
+    </div>
+    <div>
+        <label for = 'last_name'>Tên</label>
+        <input type="text" id = 'last_name' name = 'last_name' required>
+    </div>
+    <button type="submit">Đăng ký</button>
+</form>
+{% endblock %}
