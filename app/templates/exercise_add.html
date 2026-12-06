@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Thêm bài tập</h2>
+<form method="POST" action="{{url_for('exercises.add')}}">
+    <div>
+        <label for = 'exer_name'>Tên bài tập: </label>
+        <input type="text" id = 'exer_name' name = 'exer_name'  required>
+    </div>
+     <div>
+        <label>Địa điểm (chọn một hoặc nhiều):</label>
+        <label><input type="checkbox" name="environment" value="home"> Tại nhà</label>
+        <label><input type="checkbox" name="environment" value="gym"> Phòng gym</label>
+        <label><input type="checkbox" name="environment" value="outdoor"> Ngoài trời</label>
+    </div>
+   <div>
+        <label for="muscle_group">Nhóm cơ:</label>
+        <select id="muscle_group" name="muscle_group" required>
+            <option value="">-- Chọn nhóm cơ --</option>
+            {% for key, label in muscle_group.items() %}
+                <option value="{{ key }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div>
+        <label for="difficulty">Độ khó:</label>
+        <select id="difficulty" name="difficulty" required>
+            <option value="beginner">Dễ</option>
+            <option value="intermediate">Trung bình</option>
+            <option value="advanced">Khó</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="description">Mô tả chi tiết:</label>
+        <textarea id="description" name="description" rows="4" placeholder="Hướng dẫn cách tập..."></textarea>
+    </div>
+    <div>
+        <label for="ai_supported">Có AI hỗ trợ:</label>
+        <input type="checkbox" id="ai_supported" name="ai_supported" value="1">
+    </div>
+    <button type="submit">Thêm bài tập</button>
+    <a href="{{ url_for('exercises.exercises') }}">Quay lại</a>
+</form>
+{% endblock %}
