@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div>
+    <p><strong>Tên bài tập: </strong>{{exercise.exer_name}}</p>
+    <p><strong>Nơi tập: </strong>{{ exercise.environment }}</p>
+    <p><strong>Nhóm cơ: </strong>{{ muscle_group.get(exercise.muscle_group, exercise.muscle_group) or 'Chưa cập nhật' }}</p>
+    <p><strong>Mô tả chi tiết: </strong>{{ exercise.description or 'Chưa cập nhật'}}</p>
+    <p><strong>Độ khó: </strong>{{ exercise.difficulty}}</p>
+    <p><strong>Hỗ trợ AI: </strong>{{ 'Có' if exercise.ai_supported else 'Không' }}</p>
+    <a href="{{url_for('exercises.exercises')}}"><button>Quay lại danh sách</button></a>
+    {% if exercise.ai_supported %}
+        <a href="#"><button>Tập ngay với AI</button></a>
+    {% endif %}
+    <form action="{{ url_for('exercises.delete', exercise_id=exercise.exercise_id) }}" 
+        method="POST" 
+        onsubmit="return confirm('Bạn có chắc muốn xóa bài tập này không?');"
+        style="display: inline;">
+        <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+    </form>
+</div>
+{% endblock %}
