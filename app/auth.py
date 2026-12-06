@@ -12,16 +12,24 @@ def register():
         return render_template('register.html')
     else:
         # 1.Lấy thông tin người dùng
-        username = request.form['username'].strip()
-        password = request.form['password']
-        confirm_password = request.form['confirm_password']
-        first_name = request.form['first_name'].strip()
-        last_name = request.form['last_name'].strip()
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')
+        confirm_password = request.form.get('confirm_password', '')
+        first_name = request.form.get('first_name', '').strip()
+        last_name = request.form.get('last_name', '').strip()
 
         # 2. Kiểm tra thông tin
         if not username or not password or not first_name or not last_name:
                 flash("Vui lòng nhập đầy đủ thông tin","danger")
                 return redirect(url_for('auth.register'))
+        
+        if len(username) < 3:
+            flash("Tên đăng nhập phải có ít nhất 3 ký tự", "danger")
+            return redirect(url_for('auth.register'))
+        if len(password) < 6:
+            flash("Mật khẩu phải có ít nhất 6 ký tự", "danger")
+            return redirect(url_for('auth.register'))
+        
         if password != confirm_password:
                 flash("Mật khẩu xác nhận không chính xác","danger")
                 return redirect(url_for('auth.register'))
@@ -107,7 +115,7 @@ def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if 'user_id' not in session:
-            flash("Vui lòng đăng nhập để truy cập trang này!", "warning")
+            flash("Vui lòng đăng nhập để thực hiện!", "warning")
             return redirect(url_for('auth.login'))
         return f(*args, **kwargs)
     return decorated_function
