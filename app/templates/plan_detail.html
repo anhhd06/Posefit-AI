@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container py-4">
+
+        <!-- 1. Header: Tên buổi tập, ngày tập, badge trạng thái & các nút thao tác -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">{{ plan.plan_name }}</h2>
+            <span class="text-muted me-2">Ngày tập: {{ plan.plan_date }}</span>
+            {% if plan.status == 'completed' %}
+                <span class="badge rounded-pill bg-success">Hoàn thành</span>
+            {% else %}
+                <span class="badge rounded-pill bg-warning text-dark">Đang lên lịch</span>
+            {% endif %}
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <!-- Nút đổi trạng thái -->
+            <form method="POST" action="{{ url_for('plans.toggle_status', plan_id=plan.plan_id) }}" class="m-0">
+                {% if plan.status == 'completed' %}
+                    <button type="submit" class="btn btn-outline-warning">Chuyển về đang lên lịch</button>
+                {% else %}
+                    <button type="submit" class="btn btn-success">Đánh dấu hoàn thành</button>
+                {% endif %}
+            </form>
+
+            <!-- Nút sửa kế hoạch -->
+            <a href="{{ url_for('plans.edit_plan', plan_id=plan.plan_id) }}" class="btn btn-outline-primary">
+                Sửa kế hoạch
+            </a>
+
+            <!-- Nút xóa kế hoạch -->
+            <form method="POST"
+                  action="{{ url_for('plans.delete_plan', plan_id=plan.plan_id) }}"
+                  onsubmit="return confirm('Bạn có chắc muốn xóa toàn bộ kế hoạch tập này không?');"
+                  class="m-0">
+                <button type="submit" class="btn btn-danger">Xóa kế hoạch</button>
+            </form>
+
+            <!-- Nút quay lại -->
+            <a href="{{ url_for('plans.list_plans') }}" class="btn btn-outline-secondary">
+                ← Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. Bảng danh sách bài tập trong buổi (items) -->
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">Danh sách bài tập trong buổi</div>
+        <div class="card-body">
+            {% if items %}
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tên bài tập</th>
+                            <th>Nhóm cơ</th>
+                            <th>Số hiệp</th>
+                            <th>Số lần / hiệp</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <!-- Dòng 1: Chế độ XEM -->
+                        <tr id="view-{{ item.item_id }}">
+                            <td>{{ item.exer_name }}</td>
+                            <td>{{ item.muscle_group or 'Chưa cập nhật' }}</td>
+                            <td>{{ item.target_set }}</td>
+                            <td>{{ item.rep_per_set }}</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                data-id="{{ item.item_id }}"
+                                onclick="toggleItemEdit(this.dataset.id, true)">Sửa</button>
+
+                                <form action="{{ url_for('plans.item_delete', plan_id=plan.plan_id, item_id=item.item_id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Bạn có chắc muốn xóa bài tập này không?');"
+                                    style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        <!-- Dòng 2: Chế độ SỬA (mặc định ẩn) -->
+                        <tr id="edit-{{ item.item_id }}" style="display: none;">
+                            <td>{{ item.exer_name }}</td>
+                            <td>{{ item.muscle_group or 'Chưa cập nhật' }}</td>
+                            <td>
+                                <input type="number" name="target_set" value="{{ item.target_set }}"
+                                    min="1" class="form-control form-control-sm" style="width: 80px;"
+                                    form="edit-form-{{ item.item_id }}" required>
+                            </td>
+                            <td>
+                                <input type="number" name="rep_per_set" value="{{ item.rep_per_set }}"
+                                    min="1" class="form-control form-control-sm" style="width: 80px;"
+                                    form="edit-form-{{ item.item_id }}" required>
+                            </td>
+                            <td>
+                                <form id="edit-form-{{ item.item_id }}"
+                                    action="{{ url_for('plans.item_edit', plan_id=plan.plan_id, item_id=item.item_id) }}"
+                                    method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-success">Lưu</button>
+                                </form>
+                                <button type="button" class="btn btn-sm btn-secondary"
+                                data-id="{{ item.item_id }}"
+                                onclick="toggleItemEdit(this.dataset.id, false)">Hủy</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="text-muted mb-0">Chưa có bài tập nào trong kế hoạch này. Hãy thêm bài tập ở bên dưới.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 3. Form thêm bài tập vào lịch -->
+    <div class="card">
+        <div class="card-header fw-semibold">Thêm bài tập vào lịch</div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('plans.add_item', plan_id=plan.plan_id) }}" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="exercise_id" class="form-label">Bài tập</label>
+                    <select id="exercise_id" name="exercise_id" class="form-select" required>
+                        <option value="">-- Chọn bài tập --</option>
+                        {% for ex in all_exercises %}
+                            <option value="{{ ex.exercise_id }}">{{ ex.exer_name }} ({{ ex.muscle_group or 'Khác' }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="target_set" class="form-label">Số hiệp</label>
+                    <input type="number" id="target_set" name="target_set" class="form-control" value="3" min="1" required>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="rep_per_set" class="form-label">Số lần / hiệp</label>
+                    <input type="number" id="rep_per_set" name="rep_per_set" class="form-control" value="12" min="1" required>
+                </div>
+
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">+ Thêm vào lịch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function toggleItemEdit(itemId, isEditing) {
+        document.getElementById('view-' + itemId).style.display = isEditing ? 'none' : '';
+        document.getElementById('edit-' + itemId).style.display = isEditing ? '' : 'none';
+    }
+</script>
+{% endblock %}
