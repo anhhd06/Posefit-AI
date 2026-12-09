@@ -71,8 +71,6 @@ def create():
         finally:
             cursor.close()
             cnx.close()
-        flash('Thêm buổi tập thành công','success')
-        return redirect(url_for('plans.list_plans'))
 
 # Xem chi tiết lịch tập
 @plans_bp.route('/<int:plan_id>')
