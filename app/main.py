@@ -1,17 +1,56 @@
 from datetime import date,datetime
 from flask import Blueprint, flash, redirect,render_template, request, session, url_for
-from matplotlib.backend_bases import cursors
-from matplotlib.font_manager import weight_dict
-from numpy import bmat
 from .auth import login_required
 from .db import get_db_connection
 
 
 main_bp = Blueprint('main',__name__)
-
 @main_bp.route('/')
 def index():
+    if 'user_id' in session:
+        return redirect(url_for('main.dashboard'))
     return render_template('index.html')
+
+@main_bp.route('/dashboard')
+@login_required
+def dashboard():
+        cnx = get_db_connection()
+        cursor = cnx.cursor(dictionary=True)
+        try:
+            sql = """
+                SELECT
+                COUNT(*) AS total_plans,
+                COALESCE(SUM(status = 'completed'), 0) AS completed_plans
+                FROM workout_plans
+                WHERE user_id = %s"""
+            cursor.execute(sql, (session['user_id'],))
+            plan_stats = cursor.fetchone()
+            total_plans = plan_stats['total_plans']
+            completed_plans = int(plan_stats['completed_plans'])  # ép int cho gọn vì SUM trả về Decimal
+
+            sql = """
+                SELECT COUNT(*) AS total_ai_sp
+                FROM exercises
+                WHERE ai_supported = 1"""
+            cursor.execute(sql)
+            ai_stats = cursor.fetchone()
+            total_ai_sp = ai_stats['total_ai_sp']
+            sql = """
+                SELECT *
+                FROM workout_plans
+                WHERE status = 'planned' AND user_id = %s AND plan_date >= CURDATE()
+                ORDER BY plan_date ASC 
+                LIMIT 3"""
+            cursor.execute(sql,(session['user_id'],))
+            upcoming_plans = cursor.fetchall()
+            return  render_template('dashboard.html',total_plans = total_plans, completed_plans = completed_plans,total_ai_sp =total_ai_sp, upcoming_plans = upcoming_plans)
+        except Exception as e:
+            print('Lỗi database',e)
+            flash('Lỗi hệ thống','danger')
+            return render_template('dashboard.html', total_plans=0, completed_plans=0, total_ai_sp=0, upcoming_plans=[])
+        finally:
+            cursor.close()
+            cnx.close()
 
 @main_bp.route('/profile', methods = ["GET","POST"] )
 @login_required
