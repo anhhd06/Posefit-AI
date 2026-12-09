@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container py-4" style="max-width: 600px;">
+    <h2 class="mb-4">Sửa kế hoạch tập</h2>
+
+    <form method="POST" action="{{ url_for('plans.edit_plan', plan_id=plan.plan_id) }}">
+        <div class="mb-3">
+            <label for="plan_name" class="form-label">Tên buổi tập</label>
+            <input type="text" id="plan_name" name="plan_name" class="form-control"
+                   value="{{ plan.plan_name }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="plan_date" class="form-label">Ngày tập</label>
+            <input type="date" id="plan_date" name="plan_date" class="form-control"
+                   value="{{ plan.plan_date }}" required>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+            <a href="{{ url_for('plans.plan_detail', plan_id=plan.plan_id) }}" class="btn btn-outline-secondary">Hủy</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
