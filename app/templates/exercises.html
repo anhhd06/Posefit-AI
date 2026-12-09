@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Danh sách bài tập</h2>
+    <a href="{{ url_for('exercises.add') }}" class="btn btn-primary">+ Thêm bài tập</a>
+
+</div>
+<form method="GET" action="{{url_for('exercises.exercises')}}">
+    <div>
+        <label for="q">Tên bài tập</label>
+        <input type="text" id="q" name="q" value = "{{ q or ''}}" placeholder="Ví dụ: Squat...">
+    </div>
+    <div>
+        <label for ="environment" >Địa điểm</label>
+        <select id="environment" name="environment">
+            <option value="">-- Tất cả --</option>
+            <option value="home" {% if environment == 'home' %}selected{% endif %}>Tại nhà (Home)</option>
+            <option value="gym" {% if environment == 'gym' %}selected{% endif %}>Phòng gym (Gym)</option>
+            <option value="outdoor" {% if environment == 'outdoor' %}selected{% endif %}>Ngoài trời (Outdoor)</option>
+        </select>
+    </div>
+    <div>
+        <label for="difficulty">Độ khó:</label>
+        <select id="difficulty" name="difficulty">
+            <option value="">-- Tất cả --</option>
+            <option value="beginner" {% if difficulty == 'beginner' %}selected{% endif %}>Dễ</option>
+            <option value="intermediate" {% if difficulty == 'intermediate' %}selected{% endif %}>Trung bình</option>
+            <option value="advanced" {% if difficulty == 'advanced' %}selected{% endif %}>Khó</option>
+        </select>
+    </div>
+
+    <div>
+        <label>
+            <input type="checkbox" name="ai_only" value="1" {% if ai_only %}checked{% endif %}>
+            Chỉ xem bài hỗ trợ AI
+        </label>
+    </div>
+
+    <button type="submit">Tìm kiếm</button>
+    <a href="{{ url_for('exercises.exercises') }}">Xóa lọc</a>
+</form>
+
+<hr>
+<div class="row g-4">
+    {% for ex in exercises %}
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <!-- Tên bài tập + Badge Hỗ trợ AI -->
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title mb-0">{{ ex.exer_name }}</h5>
+                    {% if ex.ai_supported %}
+                        <span class="badge bg-success">Hỗ trợ AI</span>
+                    {% endif %}
+                </div>
+
+                <!-- Nhóm cơ & Độ khó -->
+                <p class="card-text text-muted mb-1">
+                    <strong>Nhóm cơ:</strong> {{ muscle_map.get(ex.muscle_group) or 'Chưa cập nhật' }}
+                </p>
+                <p class="card-text text-muted mb-3">
+                    <strong>Độ khó:</strong> {{ ex.difficulty or 'Chưa cập nhật' }}
+                </p>
+                <!-- Các nhãn địa điểm (đẩy xuống sát đáy card cho đều nhau) -->
+                <div class="mt-auto">
+                    {% if ex.environment %}
+                        {% for env in ex.environment %}
+                            <span class="badge bg-secondary me-1">{{ env }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="mt-auto">
+                    <a href="{{url_for('exercises.detail',exercise_id = ex.exercise_id)}}"><span class="badge bg-secondary me-1">Xem chi tiết</span></a>
+                </div>
+                <div class="mt-auto">
+                    <a href="{{url_for('exercises.edit',exercise_id = ex.exercise_id)}}"><span class="badge bg-secondary me-1">Sửa</span></a>
+                </div>
+                <form action="{{ url_for('exercises.delete', exercise_id=ex.exercise_id) }}" 
+                    method="POST" 
+                    onsubmit="return confirm('Bạn có chắc muốn xóa bài tập này không?');"
+                    style="display: inline;">
+                    <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">Không tìm thấy bài tập nào phù hợp.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
