@@ -22,6 +22,10 @@
                 {% endif %}
                 <!-- Nút bài tập-->
                 <a href="{{ url_for('exercises.exercises')}}" class="btn btn-outline-dark">Bài tập</a>
+                <!-- Nút lịch tập-->
+                {% if 'user_id' in session %}
+                    <a href="{{ url_for('plans.list_plans')}}" class="btn btn-outline-dark">Lịch tập</a>
+                {% endif %}
             </div>
         </div>
     </nav>
