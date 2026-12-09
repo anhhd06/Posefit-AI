@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- KHỐI 1: Tiêu đề bên trái + Nút tạo mới bên phải -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Kế hoạch tập luyện</h2>
+        <a href="{{ url_for('plans.create') }}" class="btn btn-primary">+ Tạo kế hoạch mới</a>
+    </div>
+
+    <form method="GET" action = "{{url_for('plans.list_plans')}}" class="d-flex align-items-center gap-2 mb-3">
+            <label for ='status' class="form-label mb-0">Lọc: </label>
+            <select id = 'status' name = 'status' class="form-select w-auto" onchange="this.form.submit()" >
+                <option value="">Tất cả</option>
+                <option value="planned" {% if request.args.get('status') == 'planned' %}selected{% endif %}>Lên kế hoạch</option>
+                <option value="completed" {% if request.args.get('status') == 'completed' %}selected{% endif %}>Đã hoàn thành</option>
+            </select>
+    </form>
+
+    <!-- KHỐI 2: Kiểm tra xem có dữ liệu không -->
+    {% if plans %}
+        <div class="list-group">
+            {% for plan in plans %}
+                <!-- Mỗi buổi tập là 1 dòng bấm được -->
+                <a href="{{url_for('plans.plan_detail',plan_id = plan.plan_id)}}"
+                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+
+                    <!-- Trái: Tên + Ngày -->
+                    <div>
+                        <div class="fw-semibold">{{ plan.plan_name }}</div>
+                        <small class="text-muted">{{ plan.plan_date }}</small>
+                    </div>
+
+                    <!-- Phải: Badge trạng thái -->
+                    {% if plan.status == 'completed' %}
+                        <span class="badge rounded-pill bg-success">Hoàn thành</span>
+                    {% else %}
+                        <span class="badge rounded-pill bg-warning text-dark">Đang lên lịch</span>
+                    {% endif %}
+
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Khi chưa có buổi tập nào -->
+        <div class="text-center py-5 bg-light rounded border">
+            <p class="text-muted mb-3">Bạn chưa có kế hoạch tập luyện nào.</p>
+            <a href="{{ url_for('plans.create') }}" class="btn btn-primary">+ Tạo kế hoạch đầu tiên</a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
