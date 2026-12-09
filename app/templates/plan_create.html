@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<form method="POST" action="{{url_for('plans.create')}}">
+    <div>
+        <label for = 'plan_name'>Tên buổi tập: </label>
+        <input type="text" id = 'plan_name' name="plan_name" required>
+    </div>
+    <div>
+        <label for = 'plan_date'>Ngày tập: </label>
+        <input type="date" id = "plan_date" value = "{{ today }}" name="plan_date" required>
+    </div>
+    <button type="submit">Thêm</button>
+    <a href="{{ url_for('plans.list_plans')}}">Quay lại</a>
+</form>
+{% endblock %}
