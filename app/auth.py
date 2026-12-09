@@ -107,7 +107,7 @@ def login():
 @auth_bp.route('/logout')
 def logout():
      session.clear()
-     flash('Đăng xuất thành công','success')
+     flash('Đăng xuất thành công','success')    
      return redirect(url_for('main.index'))
 
 # Hàm để tránh truy cập vào mục cần đăng nhập
