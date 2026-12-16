@@ -6,7 +6,7 @@
 
     <!-- Hàng 1: 3 thẻ Card thống kê nằm ngang -->
     <div class="row g-3 mb-4">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="card shadow-sm text-center h-100">
                 <div class="card-body">
                     <h6 class="text-muted mb-2">Tổng kế hoạch</h6>
@@ -15,7 +15,7 @@
             </div>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="card shadow-sm text-center h-100">
                 <div class="card-body">
                     <h6 class="text-muted mb-2">Đã hoàn thành</h6>
@@ -24,11 +24,19 @@
             </div>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="card shadow-sm text-center h-100">
                 <div class="card-body">
                     <h6 class="text-muted mb-2">Bài tập hỗ trợ AI</h6>
                     <h2 class="fw-bold text-info mb-0">{{ total_ai_sp }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center h-100">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Lượt tập đã ghi nhận</h6>
+                    <h2 class="fw-bold text-warning mb-0">{{ total_logs }}</h2>
                 </div>
             </div>
         </div>
@@ -58,6 +66,37 @@
                 <div class="text-center py-4">
                     <p class="text-muted mb-3">Bạn chưa có buổi tập nào sắp tới. Hãy lên lịch ngay!</p>
                     <a href="{{ url_for('plans.create') }}" class="btn btn-primary">+ Tạo kế hoạch mới</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    <!-- Khối Nhật ký tập gần đây -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Nhật ký tập gần đây</span>
+            <a href="{{ url_for('logs.list_logs') }}" class="btn btn-sm btn-outline-secondary">Xem tất cả</a>
+        </div>
+        <div class="card-body">
+            {% if recent_logs %}
+                <ul class="list-group list-group-flush">
+                    {% for log in recent_logs %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <span class="fw-semibold">{{ log.exer_name }}</span>
+                                <small class="text-muted d-block">
+                                    {{ log.performed_at.strftime('%d/%m/%Y %H:%M') if log.performed_at else '' }}
+                                </small>
+                            </div>
+                            <span class="badge bg-light text-dark border">
+                                {% if log.set_number %}Hiệp {{ log.set_number }} · {% endif %}{{ log.actual_reps }} lần
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="text-center py-3">
+                    <p class="text-muted mb-2">Chưa có nhật ký tập nào.</p>
+                    <a href="{{ url_for('logs.add') }}" class="btn btn-sm btn-primary">+ Ghi nhận tập ngay</a>
                 </div>
             {% endif %}
         </div>

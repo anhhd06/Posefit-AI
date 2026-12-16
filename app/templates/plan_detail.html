@@ -69,6 +69,9 @@
                             <td>{{ item.target_set }}</td>
                             <td>{{ item.rep_per_set }}</td>
                             <td>
+                                <a href="{{ url_for('logs.add', item_id=item.item_id) }}" class="btn btn-sm btn-success">
+                                    Ghi nhận tập
+                                </a>
                                 <button type="button" class="btn btn-sm btn-outline-primary"
                                 data-id="{{ item.item_id }}"
                                 onclick="toggleItemEdit(this.dataset.id, true)">Sửa</button>

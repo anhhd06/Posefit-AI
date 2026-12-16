@@ -43,11 +43,31 @@ def dashboard():
                 LIMIT 3"""
             cursor.execute(sql,(session['user_id'],))
             upcoming_plans = cursor.fetchall()
-            return  render_template('dashboard.html',total_plans = total_plans, completed_plans = completed_plans,total_ai_sp =total_ai_sp, upcoming_plans = upcoming_plans)
+            # Tổng số lượt (set) đã ghi nhận
+            sql = """
+                SELECT COUNT(*) AS total_logs
+                FROM workout_logs
+                WHERE user_id = %s
+            """
+            cursor.execute(sql, (session['user_id'],))
+            total_logs = cursor.fetchone()['total_logs']
+
+            #  3 dòng nhật ký gần nhất
+            sql = """
+                SELECT wl.log_id, wl.performed_at, wl.set_number, wl.actual_reps, e.exer_name
+                FROM workout_logs wl
+                JOIN exercises e ON wl.exercise_id = e.exercise_id
+                WHERE wl.user_id = %s
+                ORDER BY wl.performed_at DESC, wl.log_id DESC
+                LIMIT 3
+            """
+            cursor.execute(sql, (session['user_id'],))
+            recent_logs = cursor.fetchall()
+            return  render_template('dashboard.html',total_plans = total_plans, completed_plans = completed_plans,total_ai_sp =total_ai_sp, upcoming_plans = upcoming_plans,total_logs=total_logs, recent_logs=recent_logs)
         except Exception as e:
             print('Lỗi database',e)
             flash('Lỗi hệ thống','danger')
-            return render_template('dashboard.html', total_plans=0, completed_plans=0, total_ai_sp=0, upcoming_plans=[])
+            return render_template('dashboard.html', total_plans=0, completed_plans=0, total_ai_sp=0, upcoming_plans=[],total_logs=0, recent_logs=[])
         finally:
             cursor.close()
             cnx.close()

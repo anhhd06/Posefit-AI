@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- 1. Tiêu đề + Nút ghi nhận mới -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Nhật ký tập luyện</h2>
+        <a href="{{ url_for('logs.add') }}" class="btn btn-primary">+ Ghi nhận tập mới</a>
+    </div>
+
+    <!-- 2. Thống kê nhanh theo danh sách đang lọc -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm text-center">
+                <div class="card-body">
+                    <h6 class="text-muted mb-1">Tổng số hiệp (set)</h6>
+                    <h3 class="fw-bold text-primary mb-0">{{ total_set }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm text-center">
+                <div class="card-body">
+                    <h6 class="text-muted mb-1">Tổng số lần (rep)</h6>
+                    <h3 class="fw-bold text-success mb-0">{{ total_rep }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Thanh lọc (GET) theo bài tập và loại buổi tập -->
+    <form method="GET" action="{{ url_for('logs.list_logs') }}" class="row g-2 align-items-end mb-4">
+        <div class="col-md-4">
+            <label for="exercise_id" class="form-label">Bài tập</label>
+            <select id="exercise_id" name="exercise_id" class="form-select">
+                <option value="">-- Tất cả bài tập --</option>
+                {% for ex in exercises %}
+                    <option value="{{ ex.exercise_id }}"
+                            {% if request.args.get('exercise_id') == ex.exercise_id|string %}selected{% endif %}
+                        {{ ex.exer_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label for="source" class="form-label">Loại buổi tập</label>
+            <select id="source" name="source" class="form-select">
+                <option value="">-- Tất cả --</option>
+                <option value="plan" {% if request.args.get('source') == 'plan' %}selected{% endif %}>Theo kế hoạch</option>
+                <option value="free" {% if request.args.get('source') == 'free' %}selected{% endif %}>Tập tự do</option>
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-dark">Lọc</button>
+            <a href="{{ url_for('logs.list_logs') }}" class="btn btn-outline-secondary">Xóa lọc</a>
+        </div>
+    </form>
+
+    <!-- 4. Bảng lịch sử tập -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {% if logs %}
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ngày / giờ tập</th>
+                            <th>Bài tập</th>
+                            <th>Nguồn</th>
+                            <th>Kết quả thực tế</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.performed_at.strftime('%d/%m/%Y %H:%M') if log.performed_at else '' }}</td>
+                            <td class="fw-semibold">{{ log.exer_name }}</td>
+                            <td>
+                                {% if log.plan_name %}
+                                    <a href="{{ url_for('plans.plan_detail', plan_id=log.plan_id) }}"
+                                       class="badge bg-primary text-decoration-none">
+                                        {{ log.plan_name }}
+                                    </a>
+                                {% else %}
+                                    <span class="badge bg-secondary">Tập tự do</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if log.set_number %}Hiệp {{ log.set_number }} · {% endif %}
+                                <strong>{{ log.actual_reps }}</strong> lần
+                            </td>
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for('logs.delete_log', log_id=log.log_id) }}"
+                                      onsubmit="return confirm('Bạn có chắc muốn xóa nhật ký này không?');"
+                                      class="m-0">
+                                    <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted mb-3">Chưa có nhật ký tập luyện nào phù hợp.</p>
+                    <a href="{{ url_for('logs.add') }}" class="btn btn-primary">+ Ghi nhận buổi tập đầu tiên</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
