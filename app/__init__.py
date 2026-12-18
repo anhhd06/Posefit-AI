@@ -17,10 +17,12 @@ def create_app():
     from .exercises import exercises_bp
     from .plans import plans_bp
     from .logs import logs_bp
+    from .workout import workout_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(exercises_bp)
     app.register_blueprint(plans_bp)
     app.register_blueprint(logs_bp)
+    app.register_blueprint(workout_bp)
     # 4. Trả về app
     return app

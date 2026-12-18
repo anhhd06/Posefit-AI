@@ -1,5 +1,4 @@
-
-from utils import calculate_angle
+from ai_engine.utils import calculate_angle
 
 class ExerciseCounter:
     EXERCISE_CONFIG = {
@@ -15,7 +14,6 @@ class ExerciseCounter:
         self.feedback = 'Ready'
         self.angle = 0
 
-    
     def process(self, landmarks):
         l1,l2,l3 = self.cfg['left']
         r1,r2,r3 = self.cfg['right']

@@ -26,6 +26,7 @@
                 {% if 'user_id' in session %}
                     <a href="{{ url_for('plans.list_plans') }}" class="btn btn-outline-dark">Lịch tập</a>
                     <a href="{{ url_for('logs.list_logs') }}" class="btn btn-outline-dark">Nhật ký</a>
+                    <a href="{{ url_for('workout.workout_page', exercise_type='bicep_curl') }}" class="btn btn-primary">Tập AI</a>
                 {% endif %}
             </div>
         </div>

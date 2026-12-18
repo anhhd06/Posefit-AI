@@ -1,4 +1,4 @@
-from datetime import date,datetime
+from datetime import date,datetime,timedelta
 from flask import Blueprint, flash, redirect,render_template, request, session, url_for
 from .auth import login_required
 from .db import get_db_connection
@@ -63,11 +63,47 @@ def dashboard():
             """
             cursor.execute(sql, (session['user_id'],))
             recent_logs = cursor.fetchall()
-            return  render_template('dashboard.html',total_plans = total_plans, completed_plans = completed_plans,total_ai_sp =total_ai_sp, upcoming_plans = upcoming_plans,total_logs=total_logs, recent_logs=recent_logs)
+
+            # Lấy ngày và tổng rep trong ngày của 7 ngày gần nhất
+            sql = """
+                SELECT DATE(performed_at) as log_day, sum(actual_reps) as total_rep
+                FROM workout_logs
+                WHERE user_id = %s AND performed_at >= CURDATE() - INTERVAL 6 DAY
+                GROUP BY DATE(performed_at)"""
+
+            cursor.execute(sql,(session['user_id'],))
+            rows = cursor.fetchall()
+            reps_by_date = {}
+            for row in rows:
+                reps_by_date[row['log_day']] = int(row['total_rep'])
+
+            chart_labels = []
+            chart_reps = []
+            for i in range(6,-1,-1):
+                d = date.today() - timedelta(days = i)
+                chart_labels.append(d.strftime('%d/%m'))
+                chart_reps.append(reps_by_date.get(d,0))
+            return  render_template('dashboard.html',
+                                    total_plans = total_plans,
+                                    completed_plans = completed_plans,
+                                    total_ai_sp =total_ai_sp,
+                                    upcoming_plans = upcoming_plans,
+                                    total_logs=total_logs,
+                                    recent_logs=recent_logs,
+                                    chart_labels = chart_labels,
+                                    chart_reps = chart_reps)
         except Exception as e:
             print('Lỗi database',e)
             flash('Lỗi hệ thống','danger')
-            return render_template('dashboard.html', total_plans=0, completed_plans=0, total_ai_sp=0, upcoming_plans=[],total_logs=0, recent_logs=[])
+            return render_template('dashboard.html',
+                                    total_plans=0,
+                                    completed_plans=0,
+                                    total_ai_sp=0, 
+                                    upcoming_plans=[],
+                                    total_logs=0, 
+                                    recent_logs=[],
+                                    chart_labels = [],
+                                    chart_reps = [])
         finally:
             cursor.close()
             cnx.close()

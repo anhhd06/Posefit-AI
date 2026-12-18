@@ -4,14 +4,14 @@ Mục tiêu: Xong phần xương sống Web + MySQL trong 7 ngày để yên tâ
 
 [x] Ngày 3–4: Dựng khung base.html bằng Bootstrap 5 CDN; làm Đăng ký (hash mật khẩu), Đăng nhập, Đăng xuất, Hồ sơ cá nhân (tính BMI).
     
-[ ] Ngày 5–6: Làm CRUD Danh mục bài tập (có tìm kiếm/lọc) và CRUD Lập lịch tập theo ngày (chọn bài, đặt mục tiêu reps).
+[x] Ngày 5–6: Làm CRUD Danh mục bài tập (có tìm kiếm/lọc) và CRUD Lập lịch tập theo ngày (chọn bài, đặt mục tiêu reps).
 
-[ ] Ngày 7: Kiểm thử lại toàn bộ luồng CRUD với MySQL, đẩy code ổn định lên GitHub.
+[x] Ngày 7: Kiểm thử lại toàn bộ luồng CRUD với MySQL, đẩy code ổn định lên GitHub.
 
 Tuần 2: Xây dựng & Huấn luyện mô hình AI (Độc lập với Web)
 Mục tiêu: Có mô hình AI tự train chạy mượt trên cửa sổ OpenCV.
 
-[ ] Ngày 8: Viết script test mở webcam + vẽ 33 điểm khung xương MediaPipe Pose.
+[x] Ngày 8: Viết script test mở webcam + vẽ 33 điểm khung xương MediaPipe Pose.
 
 [ ] Ngày 9–10: Thu thập video mẫu (tự quay nhanh + lấy thêm trên Kaggle) cho Squat & Bicep Curl (đúng tư thế + 1–2 lỗi sai). Chia sẵn thư mục Train/Test theo từng video để tránh Data Leakage.
 

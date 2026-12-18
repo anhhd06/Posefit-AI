@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Phòng tập AI - PoseFit{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Phòng tập AI: <span class="text-primary">{{ exercise_type }}</span></h3>
+    <div class="btn-group">
+        <a href="{{ url_for('workout.workout_page', exercise_type='bicep_curl') }}"
+           class="btn btn-outline-primary {% if exercise_type == 'bicep_curl' %}active{% endif %}">Bicep Curl</a>
+        <a href="{{ url_for('workout.workout_page', exercise_type='squat') }}"
+           class="btn btn-outline-primary {% if exercise_type == 'squat' %}active{% endif %}">Squat</a>
+        <a href="{{ url_for('workout.workout_page', exercise_type='push_up') }}"
+           class="btn btn-outline-primary {% if exercise_type == 'push_up' %}active{% endif %}">Push-up</a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Cột trái: Luồng video MJPEG từ Flask -->
+    <div class="col-md-8 mb-3">
+        <div class="card shadow-sm">
+            <img src="{{ url_for('workout.video_feed', exercise_type=exercise_type) }}"
+                 class="img-fluid rounded" alt="AI Camera">
+        </div>
+    </div>
+
+    <!-- Cột phải: Bảng thông số real-time -->
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3 text-center">
+            <h5 class="text-muted">SỐ REPS</h5>
+            <div id="reps" class="display-1 fw-bold text-primary">0</div>
+            <hr>
+            <p class="mb-2"><strong>Trạng thái:</strong> <span id="stage">-</span></p>
+            <p class="mb-2"><strong>Góc khớp:</strong> <span id="angle">0</span>°</p>
+            <div class="alert alert-info mt-2 mb-3">
+                <strong>Feedback:</strong> <span id="feedback">Ready</span>
+            </div>
+            <button onclick="resetCounter()" class="btn btn-warning w-100">Reset bộ đếm</button>
+            <!-- Lưu trạng thái-->
+            <form method = 'POST' action = "{{url_for('workout.save') }}">
+                <button type = 'submit' class = "btn btn-success w-100 mt-2">Kết thúc và lưu</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Polling: cứ 300ms gọi API /workout/status 1 lần để cập nhật số liệu real-time
+    setInterval(async () => {
+        try {
+            const res = await fetch('/workout/status');
+            const data = await res.json();
+            document.getElementById('reps').innerText = data.count;
+            document.getElementById('stage').innerText = data.stage;
+            document.getElementById('angle').innerText = data.angle;
+            document.getElementById('feedback').innerText = data.feedback;
+        } catch (err) {
+            console.error('Lỗi lấy trạng thái:', err);
+        }
+    }, 300);
+
+    // Gọi API POST để reset bộ đếm mà không cần tải lại trang
+    async function resetCounter() {
+        await fetch('/workout/reset', { method: 'POST' });
+    }
+</script>
+{% endblock %}

@@ -42,6 +42,14 @@
         </div>
     </div>
 
+    <!-- Biểu đồ thống kê 7 ngày gần nhất -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-semibold">Thống kê tổng reps 7 ngày gần nhất</div>
+        <div class="card-body">
+            <canvas id="repsChart" height="100"></canvas>
+        </div>
+    </div>
+
     <!-- Hàng 2: Khối Buổi tập sắp tới -->
     <div class="card shadow-sm mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -113,4 +121,26 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labels = JSON.parse('{{ chart_labels | tojson }}');
+    const dataReps = JSON.parse('{{ chart_reps | tojson }}');
+
+    new Chart(document.getElementById('repsChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Tổng số reps',
+                data: dataReps,
+                backgroundColor: 'rgba(13, 110, 253, 0.7)'
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
 {% endblock %}
