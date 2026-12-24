@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Phân tích Video AI - PoseFit{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="mb-0">Phân tích Video AI</h3>
+        <a href="{{ url_for('workout.workout_page', exercise_type='bicep_curl') }}" class="btn btn-outline-primary">
+            Quay lại Tập Webcam
+        </a>
+    </div>
+
+    <!-- Khối 1: Form Upload Video -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-semibold">Tải lên video tập luyện</div>
+        <div class="card-body">
+            <form id="uploadForm" method="POST" action="{{ url_for('workout.workout_upload') }}" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="exercise_type" class="form-label">Chọn bài tập</label>
+                    <select id="exercise_type" name="exercise_type" class="form-select" required>
+                        <option value="bicep_curl" {% if result and result.exercise_type == 'bicep_curl' %}selected{% endif %}>Bicep Curl</option>
+                        <option value="squat" {% if result and result.exercise_type == 'squat' %}selected{% endif %}>Squat</option>
+                        <option value="push_up" {% if result and result.exercise_type == 'push_up' %}selected{% endif %}>Push-up</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="video" class="form-label">Chọn file video (.mp4, .mov, .avi)</label>
+                    <input type="file" id="video" name="video" class="form-control" accept=".mp4,.mov,.avi" required>
+                </div>
+
+                <button id="submitBtn" type="submit" class="btn btn-primary">Phân tích video</button>
+                <!-- Khối trạng thái chờ (mặc định ẩn bằng d-none) -->
+                <div id="loadingBox" class="alert alert-info mt-3 d-none d-flex align-items-center gap-2">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                    <span>Đang phân tích video bằng AI, vui lòng chờ... (<strong id="waitSec">0</strong> giây)</span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Khối 2: Kết quả phân tích -->
+    {% if result %}
+    <div class="card shadow-sm">
+        <div class="card-header fw-semibold bg-light">Kết quả phân tích AI</div>
+        <div class="card-body">
+            <div class="row text-center mb-3">
+                <div class="col-md-4">
+                    <h6 class="text-muted">Bài tập</h6>
+                    <h4 class="fw-bold text-primary">{{ result.exercise_type }}</h4>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-muted">Số reps đếm được</h6>
+                    <h2 class="fw-bold text-success">{{ result.reps }}</h2>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-muted">Khung hình nhận diện</h6>
+                    <h4 class="fw-bold">{{ result.detected_frames }} / {{ result.total_frames }}</h4>
+                </div>
+            </div>
+
+            <hr>
+
+            <h6 class="fw-semibold">Nhận xét tư thế (Form):</h6>
+            {% if result.warnings %}
+                <ul class="list-group mb-3">
+                    {% for w in result.warnings %}
+                        <li class="list-group-item list-group-item-warning">{{ w }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="alert alert-success">Tư thế tốt, không phát hiện lỗi!</div>
+            {% endif %}
+
+            {% if result.reps > 0 %}
+                <form method="POST" action="{{ url_for('workout.save_upload') }}">
+                    <input type="hidden" name="exercise_type" value="{{ result.exercise_type }}">
+                    <input type="hidden" name="reps" value="{{ result.reps }}">
+                    <button type="submit" class="btn btn-success w-100">Lưu kết quả vào Nhật ký</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+<script>
+    document.getElementById('uploadForm').addEventListener('submit', function () {
+        // Khóa nút để tránh bấm gửi nhiều lần
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerText = 'Đang xử lý...';
+
+        // Hiện thanh loading và bắt đầu đếm giây
+        document.getElementById('loadingBox').classList.remove('d-none');
+        let sec = 0;
+        setInterval(() => {
+            sec++;
+            document.getElementById('waitSec').innerText = sec;
+        }, 1000);
+    });
+</script>
+{% endblock %}

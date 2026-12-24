@@ -36,7 +36,7 @@
             <select id="exercise_id" name="exercise_id" class="form-select">
                 <option value="">-- Tất cả bài tập --</option>
                 {% for ex in exercises %}
-                    <option value="{{ ex.exercise_id }}"
+                    <option value="{{ ex.exercise_id }}">
                             {% if request.args.get('exercise_id') == ex.exercise_id|string %}selected{% endif %}
                         {{ ex.exer_name }}
                     </option>

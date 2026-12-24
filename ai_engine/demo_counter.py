@@ -1,8 +1,8 @@
 import cv2,mediapipe as mp
-from counter import ExerciseCounter
+from ai_engine.counter import ExerciseCounter
 
 counter = ExerciseCounter('squat')
-cap = cv2.VideoCapture(r'D:\Project\Posefit-AI\test_videos/squat.mp4')
+cap = cv2.VideoCapture(r'D:\Project\Posefit-AI\test_videos\squat.mp4')
 # cap = cv2.VideoCapture(0)
 #  Khởi tạo công cụ vẽ và mô hình Pose của MediaPipe
 mp_drawing = mp.solutions.drawing_utils

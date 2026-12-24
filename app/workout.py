@@ -1,6 +1,10 @@
+from http.client import HTTPException
+import os,uuid
 import cv2,mediapipe as mp
-from flask import Blueprint,Response, flash,redirect,render_template,url_for,session, jsonify
+from flask import Blueprint,Response, flash,redirect,render_template,url_for,session, jsonify,request
 from ai_engine.counter import ExerciseCounter
+from ai_engine.video_analyzer import analyze_video
+from werkzeug.utils import secure_filename
 from app.auth import login_required
 from app.db import get_db_connection
 
@@ -110,6 +114,74 @@ def save():
         cnx.rollback()
         flash('Lỗi hệ thống','danger')
         return redirect(url_for('workout.workout_page',exercise_type = current_counter.exercise_type))
+    finally:
+        cursor.close()
+        cnx.close()
+
+UPLOAD_FOLDER = 'uploads'
+ALLOWED_EXTENSIONS = {'mp4', 'mov', 'avi'}
+
+@workout_bp.route('/workout/upload',methods = ['GET','POST'] )
+@login_required
+def workout_upload():
+    if request.method == 'GET':
+        return render_template('workout_upload.html',result = None)
+    else:
+        exercise_type = request.form.get('exercise_type','')
+        if exercise_type not in ExerciseCounter.EXERCISE_CONFIG:
+            flash('Bài tập không phù hợp','danger')
+            return redirect(url_for('workout.workout_upload'))
+        video = request.files.get('video')
+        if not video or video.filename == '':
+            flash('Lỗi video','danger')
+            return redirect(url_for('workout.workout_upload'))
+        if '.' not in video.filename or video.filename.rsplit('.',1)[1].lower() not in ALLOWED_EXTENSIONS:
+            flash('Tên file k hợp lệ','danger')
+            return redirect(url_for('workout.workout_upload'))
+        os.makedirs(UPLOAD_FOLDER, exist_ok=True) # Tạo thư mục tạm /uploads
+        filename = f"{uuid.uuid4().hex}_{secure_filename(video.filename)}"
+        video_path = os.path.join(UPLOAD_FOLDER,filename)
+        video.save(video_path) # Lưu file video vào /uploads
+        try:
+            result = analyze_video(video_path=video_path,exercise_type=exercise_type)
+            return render_template('workout_upload.html',result = result)
+        finally:
+            if os.path.exists(video_path):
+                os.remove(video_path)
+
+
+@workout_bp.route('/workout/save_upload', methods = ['POST'])
+@login_required
+def save_upload():
+    exercise_type = request.form.get('exercise_type')
+    if exercise_type not in exername:
+        flash('Tên bài tập k hợp lệ','danger')
+        return redirect(url_for('workout.workout_upload'))
+    reps = request.form.get('reps',type=int)
+    if reps is None or reps <= 0:
+        flash('Lượt tập k hợp lệ','danger')
+        return redirect(url_for('workout.workout_upload'))
+    cnx = get_db_connection()
+    cursor = cnx.cursor(dictionary=True)
+    try:
+        sql = """SELECT exercise_id FROM exercises WHERE exer_name = %s"""
+        exer_name = exername[exercise_type]
+        cursor.execute(sql,(exer_name,))
+        exercise = cursor.fetchone()
+        exercise_id = exercise['exercise_id']
+        sql = """
+            INSERT INTO workout_logs(exercise_id,item_id,user_id,set_number,actual_reps)
+            VALUES (%s,%s,%s,%s,%s)
+            """
+        cursor.execute(sql,(exercise_id,None,session['user_id'],1,reps))
+        cnx.commit()
+        flash('Lưu lần tập thành công','success')
+        return redirect(url_for('logs.list_logs'))
+    except Exception as e:
+        cnx.rollback()
+        print('Lỗi database',e)
+        flash('Lỗi hệ thống','danger')
+        return redirect(url_for('workout.workout_upload'))
     finally:
         cursor.close()
         cnx.close()

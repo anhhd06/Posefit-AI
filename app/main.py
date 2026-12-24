@@ -74,7 +74,7 @@ def dashboard():
             cursor.execute(sql,(session['user_id'],))
             rows = cursor.fetchall()
             reps_by_date = {}
-            for row in rows:
+            for row in rows:  
                 reps_by_date[row['log_day']] = int(row['total_rep'])
 
             chart_labels = []
