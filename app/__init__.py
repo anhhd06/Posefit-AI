@@ -1,5 +1,3 @@
-from http.client import ImproperConnectionState
-
 from flask import Flask
 from dotenv import load_dotenv
 import os
@@ -18,11 +16,13 @@ def create_app():
     from .plans import plans_bp
     from .logs import logs_bp
     from .workout import workout_bp
+    from .admin import admin_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(exercises_bp)
     app.register_blueprint(plans_bp)
     app.register_blueprint(logs_bp)
     app.register_blueprint(workout_bp)
+    app.register_blueprint(admin_bp)
     # 4. Trả về app
     return app

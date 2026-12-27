@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Quản trị hệ thống - PoseFit{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Bảng điều khiển Quản trị</h2>
+        <a href="{{ url_for('exercises.add') }}" class="btn btn-primary">+ Thêm bài tập mới</a>
+    </div>
+
+    <!-- Hàng 1: 4 thẻ Card thống kê toàn hệ thống -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center h-100">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Người dùng</h6>
+                    <h2 class="fw-bold text-primary mb-0">{{ num_user }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center h-100">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Tổng bài tập</h6>
+                    <h2 class="fw-bold text-info mb-0">{{ num_exercise }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center h-100">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Tổng kế hoạch</h6>
+                    <h2 class="fw-bold text-warning mb-0">{{ num_plan }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center h-100">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Tổng lượt tập</h6>
+                    <h2 class="fw-bold text-success mb-0">{{ num_log }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hàng 2: Bảng quản lý người dùng -->
+    <div class="card shadow-sm">
+        <div class="card-header fw-semibold">Danh sách người dùng</div>
+        <div class="card-body">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tên đăng nhập</th>
+                        <th>Họ và tên</th>
+                        <th>Quyền</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>{{ u.user_id }}</td>
+                        <td class="fw-semibold">{{ u.username }}</td>
+                        <td>{{ u.first_name }} {{ u.last_name }}</td>
+                        <td>
+                            {% if u.role == 'admin' %}
+                                <span class="badge bg-danger">Admin</span>
+                            {% else %}
+                                <span class="badge bg-secondary">User</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u.user_id != session.get('user_id') %}
+                                <div class="d-flex gap-2">
+                                    <form method="POST" action="{{ url_for('admin.toggle_role', user_id=u.user_id) }}" class="m-0">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                                            {{ 'Hạ về User' if u.role == 'admin' else 'Lên Admin' }}
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin.delete', user_id=u.user_id) }}"
+                                          onsubmit="return confirm('Xóa người dùng {{ u.username }}? Toàn bộ dữ liệu của họ cũng sẽ bị xóa!');"
+                                          class="m-0">
+                                        <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <span class="text-muted fst-italic">Tài khoản hiện tại</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -93,6 +93,7 @@ def login():
             session.clear()
             session['user_id'] = user['user_id']
             session['username'] = user['username']
+            session['role'] = user['role']
             flash("Đăng nhập thành công","success")
             return redirect(url_for('main.index'))
         except Exception as e:
@@ -117,5 +118,17 @@ def login_required(f):
         if 'user_id' not in session:
             flash("Vui lòng đăng nhập để thực hiện!", "warning")
             return redirect(url_for('auth.login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            flash("Vui lòng đăng nhập để thực hiện!", "warning")
+            return redirect(url_for('auth.login'))
+        if session.get('role') != 'admin':
+            flash('Bạn không có quyền truy cập trang này','danger')
+            return redirect(url_for('main.index'))
         return f(*args, **kwargs)
     return decorated_function

@@ -29,6 +29,9 @@
                     <a href="{{ url_for('workout.workout_page', exercise_type='bicep_curl') }}" class="btn btn-primary">Tập AI</a>
                     <a href="{{ url_for('workout.workout_upload') }}" class="btn btn-outline-success">Phân tích Video</a>
                 {% endif %}
+                {% if session.get('role') == 'admin' %}
+                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-danger">Quản trị</a>
+                {% endif %}
             </div>
         </div>
     </nav>

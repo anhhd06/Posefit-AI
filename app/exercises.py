@@ -1,7 +1,7 @@
 import mysql
 import mysql.connector
 from werkzeug.exceptions import HTTPException
-from app.auth import login_required
+from app.auth import login_required,admin_required
 from .db import get_db_connection
 from flask import Blueprint,render_template, request, flash, redirect, session, url_for,abort
 MUSCLE_GROUP_VI = {
@@ -82,7 +82,7 @@ def detail(exercise_id):
 
 # Thêm bài tập
 @exercises_bp.route('/add',methods = ["GET","POST"])
-@login_required
+@admin_required
 def add():
     if request.method == "GET":
         return render_template('exercise_add.html',muscle_group=MUSCLE_GROUP_VI)
@@ -121,7 +121,7 @@ def add():
 
 #Sửa bài tập
 @exercises_bp.route('/<int:exercise_id>/edit', methods = ["GET","POST"])
-@login_required
+@admin_required
 def edit(exercise_id):
     cnx = get_db_connection()
     cursor = cnx.cursor(dictionary=True)
@@ -177,7 +177,7 @@ def edit(exercise_id):
         cnx.close()
         
 @exercises_bp.route('/<int:exercise_id>/delete', methods = ["POST"])
-@login_required
+@admin_required
 def delete(exercise_id):
     cnx = get_db_connection()
     cursor = cnx.cursor(dictionary=True)

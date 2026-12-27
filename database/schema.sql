@@ -20,6 +20,7 @@ CREATE TABLE users (
     height DECIMAL(5,2),
     weight DECIMAL(5,2),
     sex VARCHAR(10),
+    role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
     CONSTRAINT chk_height CHECK (height > 0),
     CONSTRAINT chk_weight CHECK (weight > 0)
 );
