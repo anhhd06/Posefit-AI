@@ -1,54 +1,77 @@
 {% extends "base.html" %}
+{% block title %}Sửa bài tập - POSEFIT AI{% endblock %}
+
 {% block content %}
-<h2>Sửa</h2>
-<form method="POST" action="{{url_for('exercises.edit',exercise_id = exercise.exercise_id)}}">
-    <div>
-        <label for = 'exer_name'>Tên bài tập: </label>
-        <input type="text" id = 'exer_name' name = 'exer_name' required value="{{exercise.exer_name}}">
-    </div>
-     <div>
-        <label>Địa điểm (chọn một hoặc nhiều):</label>
-        <label>
-            <input type="checkbox" name="environment" value="home" {%if exercise.environment and 'home' in exercise.environment %}checked{% endif %}>
-            Tại nhà
-        </label>
-        <label>
-            <input type="checkbox" name="environment" value="gym" {%if exercise.environment and 'gym' in exercise.environment %}checked{% endif %}>
-            Phòng gym
-        </label>
-        <label>
-            <input type="checkbox" name="environment" value="outdoor" {%if exercise.environment and 'outdoor' in exercise.environment %}checked{% endif %}>
-            Ngoài trời
-        </label>
-    </div>
-   <div>
-        <label for="muscle_group">Nhóm cơ:</label>
-        <select id="muscle_group" name="muscle_group" required>
-            <option value="">-- Chọn nhóm cơ --</option>
-            {% for key, label in muscle_group.items() %}
-                <option value="{{ key }}" {% if exercise.muscle_group == key %}selected{%endif%}>{{ label }}</option>
-            {% endfor %}
-        </select>
-    </div>
+<div class="mx-auto" style="max-width: 680px;">
+    <h2 class="mb-4">Chỉnh sửa bài tập</h2>
 
-    <div>
-        <label for="difficulty">Độ khó:</label>
-        <select id="difficulty" name="difficulty" required>
-            <option value="beginner" {% if exercise.difficulty == "beginner" %}selected{%endif%}>Dễ</option>
-            <option value="intermediate" {% if exercise.difficulty == "intermediate" %}selected{%endif%}>Trung bình</option>
-            <option value="advanced" {% if exercise.difficulty == "advanced" %}selected{%endif%}>Khó</option>
-        </select>
-    </div>
+    <div class="card" style="border-top: 4px solid #D62828;">
+        <div class="card-body p-4">
+            <form method="POST" action="{{ url_for('exercises.edit', exercise_id=exercise.exercise_id) }}">
+                <div class="mb-3">
+                    <label for="exer_name" class="form-label fw-semibold small">Tên bài tập</label>
+                    <input type="text" id="exer_name" name="exer_name" class="form-control" required value="{{ exercise.exer_name }}">
+                </div>
 
-    <div>
-        <label for="description">Mô tả chi tiết:</label>
-        <textarea id="description" name="description" rows="4" placeholder="Hướng dẫn cách tập..." >{{exercise.description or ''}}</textarea>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small d-block">Địa điểm (chọn một hoặc nhiều)</label>
+                    <div class="d-flex flex-wrap gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="env_home" name="environment" value="home"
+                                   {% if exercise.environment and 'home' in exercise.environment %}checked{% endif %}>
+                            <label class="form-check-label" for="env_home">Tại nhà</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="env_gym" name="environment" value="gym"
+                                   {% if exercise.environment and 'gym' in exercise.environment %}checked{% endif %}>
+                            <label class="form-check-label" for="env_gym">Phòng gym</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="env_outdoor" name="environment" value="outdoor"
+                                   {% if exercise.environment and 'outdoor' in exercise.environment %}checked{% endif %}>
+                            <label class="form-check-label" for="env_outdoor">Ngoài trời</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="muscle_group" class="form-label fw-semibold small">Nhóm cơ</label>
+                        <select id="muscle_group" name="muscle_group" class="form-select" required>
+                            <option value="">-- Chọn nhóm cơ --</option>
+                            {% for key, label in muscle_group.items() %}
+                                <option value="{{ key }}" {% if exercise.muscle_group == key %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <label for="difficulty" class="form-label fw-semibold small">Độ khó</label>
+                        <select id="difficulty" name="difficulty" class="form-select" required>
+                            <option value="beginner" {% if exercise.difficulty == "beginner" %}selected{% endif %}>Dễ</option>
+                            <option value="intermediate" {% if exercise.difficulty == "intermediate" %}selected{% endif %}>Trung bình</option>
+                            <option value="advanced" {% if exercise.difficulty == "advanced" %}selected{% endif %}>Khó</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label fw-semibold small">Mô tả chi tiết</label>
+                    <textarea id="description" name="description" class="form-control" rows="4" placeholder="Hướng dẫn kỹ thuật thực hiện...">{{ exercise.description or '' }}</textarea>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" id="ai_supported" name="ai_supported" value="1"
+                           {% if exercise.ai_supported == 1 %}checked{% endif %}>
+                    <label class="form-check-label fw-semibold" for="ai_supported">Có hỗ trợ nhận diện AI</label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">Lưu thay đổi</button>
+                    <a href="{{ url_for('exercises.exercises') }}" class="btn btn-outline-secondary">Quay lại</a>
+                </div>
+            </form>
+        </div>
     </div>
-    <div>
-        <label for="ai_supported">Có AI hỗ trợ:</label>
-        <input type="checkbox" id="ai_supported" name="ai_supported" value="1" {% if exercise.ai_supported == 1%}checked{% endif %}>
-    </div>
-    <button type="submit">Xác nhận</button>
-    <a href="{{ url_for('exercises.exercises') }}">Quay lại</a>
-</form>
+</div>
 {% endblock %}

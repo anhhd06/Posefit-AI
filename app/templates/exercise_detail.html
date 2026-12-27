@@ -1,23 +1,71 @@
 {% extends "base.html" %}
+{% block title %}{{ exercise.exer_name }} - POSEFIT AI{% endblock %}
+
 {% block content %}
-<div>
-    <p><strong>Tên bài tập: </strong>{{exercise.exer_name}}</p>
-    <p><strong>Nơi tập: </strong>{{ exercise.environment }}</p>
-    <p><strong>Nhóm cơ: </strong>{{ muscle_group.get(exercise.muscle_group, exercise.muscle_group) or 'Chưa cập nhật' }}</p>
-    <p><strong>Mô tả chi tiết: </strong>{{ exercise.description or 'Chưa cập nhật'}}</p>
-    <p><strong>Độ khó: </strong>{{ exercise.difficulty}}</p>
-    <p><strong>Hỗ trợ AI: </strong>{{ 'Có' if exercise.ai_supported else 'Không' }}</p>
-    <a href="{{url_for('exercises.exercises')}}"><button>Quay lại danh sách</button></a>
-    {% if exercise.ai_supported %}
-        <a href="{{ url_for('workout.workout_page', exercise_type=exercise.exer_name.lower().replace(' ', '_').replace('-', '_')) }}"><button>Tập ngay với AI</button></a>
-    {% endif %}
-    {% if session.get('role') == 'admin' %}
-        <form action="{{ url_for('exercises.delete', exercise_id=exercise.exercise_id) }}" 
-            method="POST" 
-            onsubmit="return confirm('Bạn có chắc muốn xóa bài tập này không?');"
-            style="display: inline;">
-            <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
-        </form>
-    {% endif %}
+<div class="mx-auto" style="max-width: 780px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{{ url_for('exercises.exercises') }}" class="btn btn-sm btn-outline-secondary">← Quay lại danh sách</a>
+        {% if session.get('role') == 'admin' %}
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('exercises.edit', exercise_id=exercise.exercise_id) }}" class="btn btn-sm btn-outline-dark">Sửa bài tập</a>
+                <form action="{{ url_for('exercises.delete', exercise_id=exercise.exercise_id) }}"
+                      method="POST"
+                      onsubmit="return confirm('Bạn có chắc muốn xóa bài tập này không?');"
+                      class="m-0">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="card" style="border-top: 4px solid #D62828;">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="mb-0">{{ exercise.exer_name }}</h2>
+                {% if exercise.ai_supported %}
+                    <span class="badge bg-danger px-3 py-2">Hỗ trợ AI Tracking</span>
+                {% else %}
+                    <span class="badge bg-secondary px-3 py-2">Tập thường</span>
+                {% endif %}
+            </div>
+
+            <div class="row g-3 my-3 p-3 rounded" style="background-color: #f8f8f8; border: 1px solid #e5e5e5;">
+                <div class="col-sm-4">
+                    <div class="text-muted small">Nhóm cơ</div>
+                    <div class="fw-semibold">{{ muscle_group.get(exercise.muscle_group, exercise.muscle_group) or 'Chưa cập nhật' }}</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="text-muted small">Độ khó</div>
+                    <div class="fw-semibold text-capitalize">{{ exercise.difficulty or 'Chưa cập nhật' }}</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="text-muted small">Nơi tập</div>
+                    <div>
+                        {% if exercise.environment %}
+                            {% for env in exercise.environment %}
+                                <span class="badge bg-dark me-1">{{ env }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">Chưa cập nhật</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="fw-bold text-uppercase small text-muted mb-2">Hướng dẫn &amp; Mô tả</h6>
+                <p class="mb-0" style="line-height: 1.7;">{{ exercise.description or 'Chưa có mô tả chi tiết cho bài tập này.' }}</p>
+            </div>
+
+            {% if exercise.ai_supported %}
+                <div class="pt-3 border-top">
+                    <a href="{{ url_for('workout.workout_page', exercise_type=exercise.exer_name.lower().replace(' ', '_').replace('-', '_')) }}"
+                       class="btn btn-primary btn-lg px-4">
+                        Tập ngay với AI
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
 </div>
 {% endblock %}

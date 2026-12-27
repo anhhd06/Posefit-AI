@@ -1,0 +1,379 @@
+:root {
+    --pf-black: #111111;
+    --pf-charcoal: #1e1e1e;
+    --pf-red: #D62828;
+    --pf-red-dark: #b01e1e;
+    --pf-bg: #f5f5f5;
+    --pf-border: #e2e2e2;
+}
+
+body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background-color: var(--pf-bg);
+    color: #1a1a1a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3, .pf-heading {
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+/* Navbar đen phẳng, sắc cạnh */
+.pf-navbar {
+    background-color: var(--pf-black);
+    border-bottom: 3px solid var(--pf-red);
+    padding: 12px 0;
+}
+
+.pf-navbar .navbar-brand {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 1.45rem;
+    letter-spacing: 0.08em;
+    color: #ffffff !important;
+}
+
+.pf-navbar .navbar-brand span {
+    color: var(--pf-red);
+}
+
+.pf-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.78) !important;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 6px 12px !important;
+    transition: color 0.15s ease;
+}
+
+.pf-navbar .nav-link:hover {
+    color: #ffffff !important;
+}
+
+.pf-navbar .nav-link.nav-highlight {
+    color: #ff6b6b !important;
+    font-weight: 600;
+}
+
+/* Nút bấm & Card phẳng */
+.btn {
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background-color: var(--pf-red);
+    border-color: var(--pf-red);
+    color: #ffffff;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--pf-red-dark);
+    border-color: var(--pf-red-dark);
+}
+
+.btn-outline-primary {
+    color: var(--pf-red);
+    border-color: var(--pf-red);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary.active {
+    background-color: var(--pf-red);
+    border-color: var(--pf-red);
+    color: #ffffff;
+}
+
+.text-primary {
+    color: var(--pf-red) !important;
+}
+
+.card {
+    background-color: #ffffff;
+    border: 1px solid var(--pf-border);
+    border-radius: 8px;
+}
+
+.card-header {
+    background-color: #fafafa;
+    border-bottom: 1px solid var(--pf-border);
+}
+
+.pf-card-ai {
+    border-top: 3px solid var(--pf-red);
+}
+
+.pf-card-normal {
+    border-top: 3px solid var(--pf-black);
+}
+
+.form-control, .form-select {
+    border-radius: 6px;
+    border-color: #d4d4d4;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--pf-black);
+    box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.1);
+}
+
+.pf-footer {
+    margin-top: auto;
+    background-color: var(--pf-black);
+    color: rgba(255, 255, 255, 0.6);
+    padding: 20px 0;
+    font-size: 0.85rem;
+    border-top: 1px solid #262626;
+}
+
+/* ===== Trang chủ (index.html) ===== */
+.hero-block {
+    background-color: #111111;
+    color: #ffffff;
+    border-radius: 8px;
+    border-left: 6px solid #D62828;
+    padding: 56px 44px;
+}
+
+.hero-eyebrow {
+    font-family: 'Oswald', sans-serif;
+    color: #D62828;
+    font-size: 0.9rem;
+    letter-spacing: 0.16em;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.hero-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.08;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+}
+
+.hero-desc {
+    color: #b5b5b5;
+    font-size: 1rem;
+    line-height: 1.65;
+    max-width: 560px;
+    margin-bottom: 28px;
+}
+
+.hero-stats {
+    border-left: 1px solid #2a2a2a;
+    padding-left: 32px;
+}
+
+.stat-row {
+    padding: 14px 0;
+    border-bottom: 1px solid #262626;
+}
+
+.stat-row:last-child {
+    border-bottom: none;
+}
+
+.stat-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+}
+
+.stat-num span {
+    color: #D62828;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #9a9a9a;
+    margin-top: 4px;
+}
+
+.feature-box {
+    background: #ffffff;
+    border: 1px solid #e2e2e2;
+    border-top: 3px solid #111111;
+    border-radius: 8px;
+    padding: 28px 24px;
+    height: 100%;
+    transition: border-top-color 0.15s ease;
+}
+
+.feature-box:hover {
+    border-top-color: #D62828;
+}
+
+.feature-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #D62828;
+    line-height: 1;
+    margin-bottom: 14px;
+}
+
+@media (max-width: 991px) {
+    .hero-block { padding: 36px 24px; }
+    .hero-stats {
+        border-left: none;
+        border-top: 1px solid #2a2a2a;
+        padding-left: 0;
+        padding-top: 20px;
+        margin-top: 28px;
+    }
+}
+
+/* ===== Trang Đăng nhập & Đăng ký (login.html, register.html) ===== */
+.auth-wrapper {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    border: 1px solid #e2e2e2;
+    border-top: 4px solid #D62828;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    padding: 36px 32px;
+}
+
+.auth-card-wide {
+    max-width: 480px;
+}
+
+.auth-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 6px;
+    background: #111111;
+    color: #ffffff;
+    border-bottom: 3px solid #D62828;
+    display: grid;
+    place-items: center;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.06em;
+    margin: 0 auto 16px;
+}
+
+.auth-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #111111;
+    text-align: center;
+    margin-bottom: 6px;
+}
+
+.auth-subtitle {
+    font-size: 0.9rem;
+    color: #666666;
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.auth-card .form-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #222222;
+    margin-bottom: 6px;
+}
+
+.auth-card .form-control {
+    padding: 11px 14px;
+    border-radius: 6px;
+    border: 1px solid #d4d4d4;
+    background-color: #fafafa;
+    font-size: 0.95rem;
+}
+
+.auth-card .form-control:focus {
+    background-color: #ffffff;
+    border-color: #111111;
+    box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.1);
+}
+
+.form-hint {
+    font-size: 0.78rem;
+    color: #666666;
+    margin-top: 4px;
+}
+
+.password-wrap {
+    position: relative;
+}
+
+.password-wrap .form-control {
+    padding-right: 46px;
+}
+
+.btn-toggle-pw {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #666666;
+    padding: 4px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.btn-toggle-pw:hover {
+    color: #111111;
+}
+
+.btn-auth-submit {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #D62828;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.98rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    transition: background-color 0.15s ease;
+}
+
+.btn-auth-submit:hover {
+    background: #b01e1e;
+}
+
+.auth-footer {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #666666;
+}
+
+.auth-footer a {
+    color: #D62828;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}

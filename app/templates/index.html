@@ -1,4 +1,87 @@
 {% extends "base.html" %}
+{% block title %}PoseFit AI - Hệ thống hỗ trợ tập luyện{% endblock %}
+
 {% block content %}
-    <h1>Chào mừng đến với PoseFit</h1>
+<!-- Hero căn trái phong cách Athletic -->
+<section class="hero-block mb-5">
+  <div class="row align-items-center">
+    <div class="col-lg-8">
+      <span class="hero-eyebrow">AI WORKOUT TRACKER</span>
+      <h1 class="hero-title">
+        Tập đúng tư thế.<br>
+        Đếm rep <span style="color: #D62828;">chính xác.</span>
+      </h1>
+      <p class="hero-desc">
+        PoseFit AI sử dụng thị giác máy tính theo dõi 33 điểm khớp cơ thể qua webcam hoặc video quay sẵn —
+        tự động đếm số lần tập, nhắc sửa lỗi form và lưu toàn bộ tiến độ luyện tập của bạn.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4">
+          Bắt đầu tập ngay
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">
+          Đăng nhập
+        </a>
+        <a href="{{ url_for('exercises.exercises') }}" class="btn btn-link text-white text-decoration-none btn-lg px-2">
+          Danh mục bài tập →
+        </a>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="hero-stats">
+        <div class="stat-row">
+          <div class="stat-num">33<span>+</span></div>
+          <div class="stat-label">Điểm khớp cơ thể nhận diện bởi MediaPipe</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-num">03</div>
+          <div class="stat-label">Bài tập cốt lõi: Squat · Bicep Curl · Push-up</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-num">LIVE</div>
+          <div class="stat-label">Đếm rep &amp; cảnh báo lỗi form theo thời gian thực</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 tính năng đánh số 01 / 02 / 03 -->
+<section class="mb-4">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="feature-box">
+        <div class="feature-num">01</div>
+        <h5 class="fw-bold mb-2">Phòng tập AI Real-time</h5>
+        <p class="text-muted mb-0">
+          Stream trực tiếp khung xương từ webcam lên trình duyệt, tính góc khớp tự động chọn góc nhìn rõ nhất
+          và cập nhật số rep tức thì.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="feature-box">
+        <div class="feature-num">02</div>
+        <h5 class="fw-bold mb-2">Phân tích Video quay sẵn</h5>
+        <p class="text-muted mb-0">
+          Tải lên file .mp4 để AI quét toàn bộ buổi tập, tổng hợp số rep thực tế cùng các lỗi tư thế cần khắc phục
+          và lưu thẳng vào nhật ký.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="feature-box">
+        <div class="feature-num">03</div>
+        <h5 class="fw-bold mb-2">Kế hoạch &amp; Biểu đồ tiến độ</h5>
+        <p class="text-muted mb-0">
+          Lập lịch tập theo ngày, theo dõi chỉ số BMI cá nhân và quan sát khối lượng luyện tập 7 ngày gần nhất
+          ngay trên Dashboard.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}

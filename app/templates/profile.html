@@ -1,74 +1,133 @@
 {% extends "base.html" %}
+{% block title %}Hồ sơ cá nhân - POSEFIT AI{% endblock %}
 
 {% block content %}
-<h2>Hồ sơ cá nhân</h2>
+<div class="mx-auto" style="max-width: 780px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Hồ sơ cá nhân</h2>
+        <button type="button" id="btn-open-edit" class="btn btn-dark btn-sm" onclick="toggleEdit(true)">
+            Cập nhật thông tin
+        </button>
+    </div>
 
-<!-- KHỐI 1: CHẾ ĐỘ XEM (Mặc định hiển thị) -->
-<div id="view-mode">
-    <p><strong>Tên đăng nhập:</strong> {{ user.username }}</p>
-    <p><strong>Họ và tên:</strong> {{ user.first_name or '' }} {{ user.last_name or '' }}</p>
-    <p><strong>Ngày sinh:</strong> {{ user.birthday or 'Chưa cập nhật' }}</p>
-    <p><strong>Giới tính:</strong> {{ user.sex or 'Chưa cập nhật' }}</p>
-    <p><strong>Chiều cao:</strong> {{ (user.height ~ ' cm') if user.height else 'Chưa cập nhật' }}</p>
-    <p><strong>Cân nặng:</strong> {{ (user.weight ~ ' kg') if user.weight else 'Chưa cập nhật' }}</p>
+    <!-- KHỐI 1: CHẾ ĐỘ XEM -->
+    <div id="view-mode">
+        <div class="row g-4">
+            <div class="col-md-7">
+                <div class="card h-100" style="border-top: 3px solid #111111;">
+                    <div class="card-header fw-semibold">Thông tin cơ bản</div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Tên đăng nhập</span>
+                            <span class="fw-semibold">{{ user.username }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Họ và tên</span>
+                            <span class="fw-semibold">{{ user.first_name or '' }} {{ user.last_name or '' }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Ngày sinh</span>
+                            <span class="fw-semibold">{{ user.birthday or 'Chưa cập nhật' }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Giới tính</span>
+                            <span class="fw-semibold">{{ user.sex or 'Chưa cập nhật' }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Chiều cao</span>
+                            <span class="fw-semibold">{{ (user.height ~ ' cm') if user.height else 'Chưa cập nhật' }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2">
+                            <span class="text-muted">Cân nặng</span>
+                            <span class="fw-semibold">{{ (user.weight ~ ' kg') if user.weight else 'Chưa cập nhật' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-    {% if bmi %}
-        <p><strong>Chỉ số BMI:</strong> {{ bmi }} ({{ bmi_status }})</p>
-    {% else %}
-        <p><em>Hãy cập nhật chiều cao và cân nặng để tính BMI.</em></p>
-    {% endif %}
-
-    <button type="button" onclick="toggleEdit(true)">Sửa thông tin</button>
-</div>
-
-<!-- KHỐI 2: CHẾ ĐỘ SỬA (Mặc định ẩn) -->
-<div id="edit-mode" style="display: none;">
-    <form method="POST" action="{{ url_for('main.profile') }}">
-        <div>
-            <label for="first_name">Họ:</label>
-            <input type="text" id="first_name" name="first_name" value="{{ user.first_name or '' }}">
+            <div class="col-md-5">
+                <div class="card h-100 text-center" style="border-top: 3px solid #D62828;">
+                    <div class="card-header fw-semibold">Chỉ số thể chất (BMI)</div>
+                    <div class="card-body d-flex flex-column justify-content-center py-4">
+                        {% if bmi %}
+                            <div class="pf-heading display-3 fw-bold text-primary mb-2">{{ bmi }}</div>
+                            <div>
+                                <span class="badge bg-dark px-3 py-2">{{ bmi_status }}</span>
+                            </div>
+                            <p class="text-muted small mt-3 mb-0">
+                                Tính dựa trên chiều cao và cân nặng hiện tại của bạn.
+                            </p>
+                        {% else %}
+                            <p class="text-muted mb-3">Hãy cập nhật chiều cao và cân nặng để hệ thống tự tính chỉ số BMI.</p>
+                            <div>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="toggleEdit(true)">Cập nhật ngay</button>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
         </div>
+    </div>
 
-        <div>
-            <label for="last_name">Tên:</label>
-            <input type="text" id="last_name" name="last_name" value="{{ user.last_name or '' }}">
+    <!-- KHỐI 2: CHẾ ĐỘ SỬA -->
+    <div id="edit-mode" style="display: none;">
+        <div class="card" style="border-top: 4px solid #D62828;">
+            <div class="card-header fw-semibold">Chỉnh sửa hồ sơ</div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('main.profile') }}">
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="first_name" class="form-label fw-semibold small">Họ</label>
+                            <input type="text" id="first_name" name="first_name" class="form-control" value="{{ user.first_name or '' }}">
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="last_name" class="form-label fw-semibold small">Tên</label>
+                            <input type="text" id="last_name" name="last_name" class="form-control" value="{{ user.last_name or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="birthday" class="form-label fw-semibold small">Ngày sinh</label>
+                            <input type="date" id="birthday" name="birthday" class="form-control" value="{{ user.birthday or '' }}">
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="sex" class="form-label fw-semibold small">Giới tính</label>
+                            <select id="sex" name="sex" class="form-select">
+                                <option value="">-- Chọn giới tính --</option>
+                                <option value="Nam" {% if user.sex == 'Nam' %}selected{% endif %}>Nam</option>
+                                <option value="Nữ" {% if user.sex == 'Nữ' %}selected{% endif %}>Nữ</option>
+                                <option value="Khác" {% if user.sex == 'Khác' %}selected{% endif %}>Khác</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <label for="height" class="form-label fw-semibold small">Chiều cao (cm)</label>
+                            <input type="number" id="height" name="height" class="form-control" step="0.1" min="50" max="250" value="{{ user.height or '' }}">
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="weight" class="form-label fw-semibold small">Cân nặng (kg)</label>
+                            <input type="number" id="weight" name="weight" class="form-control" step="0.1" min="20" max="300" value="{{ user.weight or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">Lưu thay đổi</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="toggleEdit(false)">Hủy</button>
+                    </div>
+                </form>
+            </div>
         </div>
-
-        <div>
-            <label for="birthday">Ngày sinh:</label>
-            <input type="date" id="birthday" name="birthday" value="{{ user.birthday or '' }}">
-        </div>
-
-        <div>
-            <label for="sex">Giới tính:</label>
-            <select id="sex" name="sex">
-                <option value="">-- Chọn giới tính --</option>
-                <option value="Nam" {% if user.sex == 'Nam' %}selected{% endif %}>Nam</option>
-                <option value="Nữ" {% if user.sex == 'Nữ' %}selected{% endif %}>Nữ</option>
-                <option value="Khác" {% if user.sex == 'Khác' %}selected{% endif %}>Khác</option>
-            </select>
-        </div>
-
-        <div>
-            <label for="height">Chiều cao (cm):</label>
-            <input type="number" id="height" name="height" step="0.1" min="0.1" value="{{ user.height or '' }}">
-        </div>
-
-        <div>
-            <label for="weight">Cân nặng (kg):</label>
-            <input type="number" id="weight" name="weight" step="0.1" min="0.1" value="{{ user.weight or '' }}">
-        </div>
-
-        <button type="submit">Lưu thay đổi</button>
-        <button type="button" onclick="toggleEdit(false)">Hủy</button>
-    </form>
+    </div>
 </div>
 
 <script>
     function toggleEdit(isEditing) {
         document.getElementById('view-mode').style.display = isEditing ? 'none' : 'block';
         document.getElementById('edit-mode').style.display = isEditing ? 'block' : 'none';
+        document.getElementById('btn-open-edit').style.display = isEditing ? 'none' : 'inline-block';
     }
 </script>
-
 {% endblock %}
